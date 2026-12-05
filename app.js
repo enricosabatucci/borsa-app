@@ -81,7 +81,7 @@ function save(msg) {
 async function refreshPrices() {
   const r = await api('actions/workflows/prezzi.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
   if (!r.ok) { toast(r.status === 403 || r.status === 404 ? 'La chiave non può avviare l\'aggiornamento: serve il permesso "Actions".' : errMsg(r.status)); return; }
-  toast('Aggiornamento avviato: i prezzi arrivano in circa un minuto.');
+  toast('Aggiornamento avviato: i prezzi arrivano in circa un minuto (prezzi di chiusura).');
   setTimeout(() => load(true), 70000);
 }
 
@@ -180,7 +180,7 @@ function setup() {
 function status() {
   const u = S.prices.updated ? new Date(S.prices.updated) : null;
   const stale = S.prices.errors ? ` · ${Object.keys(S.prices.errors).length} simboli non trovati` : '';
-  return `<p class="small mut" style="margin:0 0 10px">${loading ? 'Aggiorno…' : S.err ? `<span class="dn">${esc(S.err)}</span>` : u ? 'Prezzi delle ' + u.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + (u.toDateString() !== new Date().toDateString() ? ' del ' + u.toLocaleDateString('it-IT') : '') + esc(stale) : 'Prezzi non ancora scaricati'}</p>`;
+  return `<p class="small mut" style="margin:0 0 10px">${loading ? 'Aggiorno…' : S.err ? `<span class="dn">${esc(S.err)}</span>` : u ? (S.prices.source === 'eodhd' ? 'Prezzi di chiusura, aggiornati ' + (u.toDateString() === new Date().toDateString() ? 'oggi alle ' : 'il ' + u.toLocaleDateString('it-IT') + ' alle ') + u.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : 'Prezzi delle ' + u.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + (u.toDateString() !== new Date().toDateString() ? ' del ' + u.toLocaleDateString('it-IT') : '')) + esc(stale) : 'Prezzi non ancora scaricati'}</p>`;
 }
 
 function vPf() {
@@ -235,7 +235,7 @@ function vSt() {
   ${topic ? `<div class="note">Apri l'app <b>ntfy</b>, tocca <b>+</b> e iscriviti a questo argomento:<p><code id="topic">${esc(topic)}</code></p><div class="row"><button id="copyTopic" class="ic">Copia</button><a class="btn ic" href="https://ntfy.sh/${encodeURIComponent(topic)}" target="_blank" rel="noopener">Apri in ntfy</a></div><p class="small mut">Tienilo segreto: chi lo conosce può leggere le tue notifiche.</p></div>` : '<div class="note">Argomento delle notifiche non impostato (manca config.json nell\'archivio).</div>'}
   <form id="fSet" style="margin-top:12px"><label>Avvisami se un mio titolo si muove di più del (%) in un giorno<input name="dm" inputmode="decimal" value="${inNum(S.pf.settings.dailyMove)}" placeholder="0 = mai"></label><button type="submit">Salva</button></form>
   <h2>Dati</h2>
-  <div class="note">Archivio: <b>${esc(conn.owner)}/${esc(conn.repo)}</b> (privato).<br><span class="small mut">Prezzi aggiornati in automatico ogni 30 minuti nei giorni di borsa, ogni 4 ore nel weekend.</span></div>
+  <div class="note">Archivio: <b>${esc(conn.owner)}/${esc(conn.repo)}</b> (privato).<br><span class="small mut">Prezzi di chiusura aggiornati in automatico ogni sera verso le 22:45. Il piano gratuito dei dati concede 20 richieste al giorno: usa "Aggiorna prezzi ora" solo quando serve.</span></div>
   <p class="row"><button id="refresh">↻ Aggiorna prezzi ora</button><button id="reload">Ricarica dati</button></p>
   <h2>Simboli</h2>
   <div class="note small">Usa i simboli di Yahoo Finanza: <code>ENI.MI</code> Milano, <code>AAPL</code> USA, <code>SAP.DE</code> Francoforte, <code>VWCE.DE</code> ETF su Xetra, <code>SWDA.MI</code> ETF su Milano, <code>BTC-EUR</code> bitcoin. Se non sei sicuro, cerca il titolo su finance.yahoo.com e copia il simbolo.</div>
