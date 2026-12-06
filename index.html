@@ -23,6 +23,8 @@ p{color:#9a9da6;max-width:30em}
   <h1>Borsa</h1>
   <p id="msg">Apro la tua app…</p>
   <button id="inst" hidden>Installa Borsa sul telefono</button>
+  <button id="noti" hidden>🔔 Attiva gli avvisi</button>
+  <p id="notip" hidden></p>
   <a id="go" href="https://claude.ai/artifact/HPTBgyMMHQa7wxG4TNBcFd">Apri Borsa</a>
   <p id="tip" hidden>Per avere l'icona sulla schermata Home: menu di Chrome (i tre puntini in alto a destra), poi <b>Aggiungi a schermata Home</b> e <b>Installa</b>.</p>
 </div>
@@ -30,7 +32,39 @@ p{color:#9a9da6;max-width:30em}
 {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const installed = matchMedia('(display-mode: standalone)').matches;
-  if (installed) setTimeout(() => location.href = document.getElementById('go').href, 300);
+  const VAPID = 'BMF86WlvXVMcqDpqb9w3dtNBdHpH4RJ-OtTP6ytD_ya1-Jg8GnuUWZcWnD0frCzne-CFqrSr-GmxcTFX-1_Wt6c';
+  const go = () => location.href = document.getElementById('go').href;
+  const nb = document.getElementById('noti'), np = document.getElementById('notip'), msg = document.getElementById('msg');
+  const k64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const sent = localStorage.getItem('borsa.sub');
+  async function check() {
+    if (!installed) return;
+    if (!canPush) return setTimeout(go, 300);
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (Notification.permission === 'granted' && sub && sent === sub.endpoint) return setTimeout(go, 300);
+    if (Notification.permission === 'denied') return setTimeout(go, 300);
+    msg.textContent = 'Vuoi ricevere gli avvisi di Borsa sul telefono?';
+    nb.hidden = false;
+  }
+  nb.onclick = async () => {
+    nb.disabled = true;
+    try {
+      const p = await Notification.requestPermission();
+      if (p !== 'granted') { msg.textContent = 'Avvisi non attivati.'; nb.hidden = true; return; }
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k64(VAPID) });
+      reg.showNotification('Borsa', { body: 'Gli avvisi arriveranno così.', icon: 'icon-192.png' });
+      const url = 'https://github.com/enricosabatucci/borsa-dati/issues/new?title=' + encodeURIComponent('Avvisi telefono') + '&body=' + encodeURIComponent(JSON.stringify(sub.toJSON()));
+      localStorage.setItem('borsa.sub', sub.endpoint);
+      nb.hidden = true;
+      msg.textContent = 'Ultimo passo: ora si apre GitHub. Tocca il pulsante verde "Create" (o "Submit new issue") e poi torna qui.';
+      np.hidden = true;
+      setTimeout(() => { location.href = url; }, 1500);
+    } catch (e) { msg.textContent = 'Non ci sono riuscito: ' + (e.message || e); nb.disabled = false; }
+  };
+  check();
   let ev = null; const b = document.getElementById('inst');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false; });
   b.onclick = async () => { if (!ev) return; ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') { b.hidden = true; document.getElementById('msg').textContent = 'Fatto! Trovi Borsa sulla schermata Home.'; } ev = null; };
