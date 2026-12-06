@@ -1,3 +1,3 @@
 # Borsa
 
-App personale per seguire il portafoglio da telefono. Questo archivio contiene solo il codice: i dati stanno in un archivio privato e l'app li legge con una chiave salvata solo sul telefono.
+Pagina di avvio installabile sul telefono: mostra l'icona "Borsa" e apre l'app personale su Claude. Non contiene nessun dato.

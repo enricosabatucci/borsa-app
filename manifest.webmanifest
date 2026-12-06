@@ -1,11 +1,9 @@
 {
  "name": "Borsa",
  "short_name": "Borsa",
- "description": "Il mio portafoglio personale",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "orientation": "portrait",
  "background_color": "#141517",
  "theme_color": "#141517",
  "lang": "it",
