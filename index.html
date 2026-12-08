@@ -15,6 +15,7 @@ img{width:120px;height:120px;border-radius:26px}
 button{display:block;margin:18px auto 0;font:inherit;font-weight:600;background:#ececee;color:#141517;border:0;padding:14px 22px;border-radius:12px}
 a{display:inline-block;margin-top:18px;background:#ff4f00;color:#fff;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:12px}
 p{color:#9a9da6;max-width:30em}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -67,9 +68,10 @@ p{color:#9a9da6;max-width:30em}
   check();
   let ev = null; const b = document.getElementById('inst');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; b.hidden = false; });
-  b.onclick = async () => { if (!ev) return; ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') { b.hidden = true; document.getElementById('msg').textContent = 'Fatto! Trovi Borsa sulla schermata Home.'; } ev = null; };
+  b.onclick = async () => { if (!ev) { document.getElementById('tip').hidden = false; return; } ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') { b.hidden = true; document.getElementById('msg').textContent = 'Fatto! Trovi Borsa sulla schermata Home.'; } ev = null; };
   addEventListener('appinstalled', () => { b.hidden = true; document.getElementById('msg').textContent = 'Fatto! Trovi Borsa sulla schermata Home.'; });
-  if (!installed) { document.getElementById('msg').textContent = 'Questa pagina apre la tua app Borsa.'; document.getElementById('tip').hidden = false; }
+  if (!installed) { document.getElementById('msg').textContent = 'Questa pagina apre la tua app Borsa.'; b.hidden = false; document.getElementById('tip').hidden = false; }
+  addEventListener('pageshow', e => { if (installed && e.persisted) msg.textContent = 'Tocca "Apri Borsa" per tornare all\'app.'; });
 }
 </script>
 </body>
